@@ -87,9 +87,17 @@
     }
     state.focusedEl = el;
     el.classList.add("is-focused");
-    el.focus({ preventScroll: false });
-    if (typeof el.scrollIntoView === "function") {
-      el.scrollIntoView({ block: "nearest", inline: "nearest" });
+    try {
+      el.focus({ preventScroll: false });
+    } catch (e) {
+      try { el.focus(); } catch (err) {}
+    }
+    try {
+      if (typeof el.scrollIntoView === "function") {
+        el.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
+    } catch (e) {
+      try { el.scrollIntoView(false); } catch (err) {}
     }
   }
 
@@ -399,13 +407,15 @@
     renderGrid();
   });
 
-  // Clavier / Télécommande Samsung
-  document.addEventListener("keydown", function (e) {
+  // Clavier / Télécommande Samsung (capture sur window pour fiabilité maximale sur Tizen)
+  function handleKeyDown(e) {
     var activeTag = document.activeElement ? document.activeElement.tagName : "";
     var isTyping = activeTag === "INPUT" || activeTag === "TEXTAREA";
+    var code = e.keyCode || e.which;
+    var key = e.key || "";
 
     // Touche Retour Tizen (10009) ou Escape
-    if (e.keyCode === 10009 || e.key === "Escape") {
+    if (code === 10009 || key === "Escape" || key === "GoBack" || key === "XF86Back") {
       if (!els.customModal.classList.contains("hidden")) {
         e.preventDefault();
         els.customModal.classList.add("hidden");
@@ -424,9 +434,9 @@
     if (isTyping) return;
 
     // Touches numériques 0-9 pour zapping direct
-    if (e.key >= "0" && e.key <= "9") {
+    if (key >= "0" && key <= "9") {
       e.preventDefault();
-      handleDigitInput(e.key);
+      handleDigitInput(key);
       return;
     }
 
@@ -434,43 +444,37 @@
       showPlayerOsd();
     }
 
-    switch (e.keyCode) {
-      case 37: // Left
+    if (code === 37 || key === "ArrowLeft" || key === "Left") {
+      e.preventDefault();
+      moveFocusSpatial("left");
+    } else if (code === 38 || key === "ArrowUp" || key === "Up") {
+      e.preventDefault();
+      moveFocusSpatial("up");
+    } else if (code === 39 || key === "ArrowRight" || key === "Right") {
+      e.preventDefault();
+      moveFocusSpatial("right");
+    } else if (code === 40 || key === "ArrowDown" || key === "Down") {
+      e.preventDefault();
+      moveFocusSpatial("down");
+    } else if (code === 13 || key === "Enter") {
+      if (state.focusedEl) {
         e.preventDefault();
-        moveFocusSpatial("left");
-        break;
-      case 38: // Up
+        state.focusedEl.click();
+      }
+    } else if (code === 427) {
+      if (!els.playerView.classList.contains("hidden")) {
         e.preventDefault();
-        moveFocusSpatial("up");
-        break;
-      case 39: // Right
+        zapRelative(1);
+      }
+    } else if (code === 428) {
+      if (!els.playerView.classList.contains("hidden")) {
         e.preventDefault();
-        moveFocusSpatial("right");
-        break;
-      case 40: // Down
-        e.preventDefault();
-        moveFocusSpatial("down");
-        break;
-      case 13: // OK / Enter
-        if (state.focusedEl && state.focusedEl !== document.activeElement) {
-          e.preventDefault();
-          state.focusedEl.click();
-        }
-        break;
-      case 427: // Channel Up (Tizen)
-        if (!els.playerView.classList.contains("hidden")) {
-          e.preventDefault();
-          zapRelative(1);
-        }
-        break;
-      case 428: // Channel Down (Tizen)
-        if (!els.playerView.classList.contains("hidden")) {
-          e.preventDefault();
-          zapRelative(-1);
-        }
-        break;
+        zapRelative(-1);
+      }
     }
-  });
+  }
+
+  window.addEventListener("keydown", handleKeyDown, true);
 
   // Lancement direct via paramètre ?ch=tf1 si appelé depuis l'overlay
   function checkQueryLaunch() {
@@ -483,6 +487,7 @@
     }
   }
 
+  try { window.focus(); } catch (e) {}
   updateClock();
   setInterval(updateClock, 30000);
   renderGrid();
