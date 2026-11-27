@@ -2,7 +2,7 @@
   "use strict";
 
   // IMPORTANT : Remplacez par l'URL exacte de votre GitHub Pages (identique à websiteURL dans package.json)
-  var PORTAL_URL = "https://Shimitchi.github.io/StreamChaines/";
+  var PORTAL_URL = "https://shimitchi.github.io/StreamChaines/";
 
   // Raccourcis de zapping rapide (alignés avec channels.js)
   var QUICK_CHANNELS = [

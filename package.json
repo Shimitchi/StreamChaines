@@ -1,10 +1,10 @@
 {
   "name": "streamchaines",
-  "displayName": "StreamChaines TNT",
+  "appName": "StreamChaines TNT",
   "version": "1.0.0",
   "description": "Interface TV commune pour regarder les chaînes TNT françaises (TF1, France 2, M6, Arte...) sur Samsung Tizen via TizenBrew.",
   "packageType": "mods",
-  "websiteURL": "https://Shimitchi.github.io/StreamChaines/",
+  "websiteURL": "https://shimitchi.github.io/StreamChaines/",
   "main": "loader.js",
   "evaluateScriptOnDocumentStart": true,
   "keys": []
