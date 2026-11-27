@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreamChaines — TV TNT</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" defer></script>
+  <script src="channels.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Portail principal (grille des chaînes) -->
+  <div id="portal-view" class="portal-view">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>StreamChaines</h1>
+        <span class="brand-sub">TNT &amp; Direct</span>
+      </div>
+
+      <nav id="category-tabs" class="category-tabs" aria-label="Catégories">
+        <button class="tab-btn focusable active" data-category="all">Toutes</button>
+        <button class="tab-btn focusable" data-category="generaliste">Généralistes</button>
+        <button class="tab-btn focusable" data-category="info">Info</button>
+        <button class="tab-btn focusable" data-category="culture">Culture</button>
+        <button class="tab-btn focusable" data-category="sport">Sport</button>
+        <button class="tab-btn focusable" data-category="jeunesse">Jeunesse</button>
+        <button class="tab-btn focusable" data-category="custom">Perso</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="btn-add-custom" class="action-btn focusable" title="Ajouter un flux HLS">+ Flux HLS</button>
+        <span id="clock" class="clock">--:--</span>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div id="channels-grid" class="channels-grid"></div>
+    </main>
+
+    <footer class="helpbar">
+      <span><strong>Flèches</strong> Naviguer</span>
+      <span><strong>OK</strong> Regarder</span>
+      <span><strong>0-9</strong> Numéro direct</span>
+      <span><strong>Rouge</strong> Basculer curseur (sur sites web)</span>
+      <span><strong>Retour</strong> Fermer / Quitter</span>
+    </footer>
+  </div>
+
+  <!-- Indicateur de saisie numérique (zapping direct) -->
+  <div id="digit-osd" class="digit-osd hidden"></div>
+
+  <!-- Lecteur vidéo HLS plein écran -->
+  <div id="player-view" class="player-view hidden">
+    <video id="hls-video" autoplay playsinline></video>
+
+    <div id="player-status" class="player-status hidden">
+      <div class="spinner"></div>
+      <p id="player-status-text">Chargement du flux...</p>
+    </div>
+
+    <div id="player-osd" class="player-osd">
+      <div class="osd-info">
+        <span id="osd-number" class="osd-number">1</span>
+        <div>
+          <div id="osd-name" class="osd-name">Chaîne</div>
+          <div id="osd-mode" class="osd-mode">Lecteur intégré (HLS)</div>
+        </div>
+      </div>
+      <div class="osd-controls">
+        <button id="btn-prev-ch" class="osd-btn focusable">◀ Précédente</button>
+        <button id="btn-next-ch" class="osd-btn focusable">Suivante ▶</button>
+        <button id="btn-open-web" class="osd-btn focusable">Site officiel</button>
+        <button id="btn-back-grid" class="osd-btn focusable">Grille (Retour)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale d'ajout de flux personnalisé -->
+  <div id="custom-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2>Ajouter un flux HLS / M3U8</h2>
+      <p class="modal-hint">Ajoutez un flux local (NAS, Tvheadend, Jellyfin) ou une URL .m3u8 publique.</p>
+      <label class="field">
+        <span>Nom de la chaîne</span>
+        <input id="custom-name" type="text" placeholder="Ex: Ma Chaîne Locale" />
+      </label>
+      <label class="field">
+        <span>Numéro (optionnel)</span>
+        <input id="custom-number" type="number" placeholder="Ex: 99" />
+      </label>
+      <label class="field">
+        <span>URL du flux (.m3u8)</span>
+        <input id="custom-url" type="url" placeholder="https://.../index.m3u8" />
+      </label>
+      <div class="modal-actions">
+        <button id="btn-cancel-custom" class="osd-btn focusable">Annuler</button>
+        <button id="btn-save-custom" class="osd-btn primary focusable">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
