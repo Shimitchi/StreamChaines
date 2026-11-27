@@ -6,6 +6,5 @@
   "packageType": "mods",
   "websiteURL": "https://shimitchi.github.io/StreamChaines/",
   "main": "loader.js",
-  "evaluateScriptOnDocumentStart": true,
   "keys": []
 }
